@@ -47,6 +47,14 @@ class AssetSelectorTest {
     }
 
     @Test
+    fun prefersVariantForMostRecentCompatibleAndroid() {
+        val legacy = asset("AmneziaVPN_android9-10_arm64-v8a.apk", listOf("arm64-v8a"), minSdk = 28, size = 74)
+        val modern = asset("AmneziaVPN_android11+_arm64-v8a.apk", listOf("arm64-v8a"), minSdk = 30, size = 75)
+        assertEquals(modern, AssetSelector.select(listOf(legacy, modern), listOf("arm64-v8a"), 34))
+        assertEquals(legacy, AssetSelector.select(listOf(legacy, modern), listOf("arm64-v8a"), 29))
+    }
+
+    @Test
     fun noCompatibleAbi() {
         assertNull(AssetSelector.select(listOf(arm32), listOf("x86_64"), 34))
     }
