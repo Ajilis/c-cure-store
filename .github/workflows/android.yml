@@ -29,7 +29,7 @@ jobs:
       - name: APK de debug
         run: ./gradlew --no-daemon assembleDebug
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: apk-debug
           path: app/build/outputs/apk/debug/*.apk
