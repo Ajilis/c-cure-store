@@ -89,6 +89,7 @@ fun AppIcon(url: String?, size: Dp, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(size)
             .clip(IconShape)
+            .background(Color.White)
             .border(0.5.dp, Store.colors.separator, IconShape),
     )
 }
