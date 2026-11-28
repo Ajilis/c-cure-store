@@ -64,8 +64,8 @@ adb shell cmd uimode night no
 # 0. Démarrage : écran système (logo), puis écran illustré
 adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
 sleep 0.3; shot 00a-demarrage-systeme
-sleep 0.9; shot 00b-ecran-accueil
-sleep 3; dismiss_dialogs
+for n in 1 2 3 4 5; do sleep 0.7; shot "00b-ecran-accueil-$n"; done
+sleep 2; dismiss_dialogs
 
 # 1. Aujourd'hui
 wait_for "Obtainium|NewPipe|Breezy" 45
@@ -119,5 +119,11 @@ click "^Aujourd'hui$" && sleep 2
 adb shell cmd uimode night yes && sleep 3
 adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null && sleep 5 && dismiss_dialogs && shot 16-aujourdhui-sombre
 click "^Obtainium$" && sleep 4 && shot 17-fiche-sombre
+
+# 7. Nouveau démarrage à froid (application déjà optimisée) : écran illustré
+adb shell cmd uimode night no
+adb shell am force-stop "$PKG" && sleep 1
+adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
+for n in 1 2 3 4; do sleep 0.5; shot "18-redemarrage-$n"; done
 log "fin"
 exit 0
