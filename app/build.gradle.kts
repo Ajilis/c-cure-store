@@ -9,7 +9,12 @@ val keystoreFile = providers.environmentVariable("STORE_KEYSTORE_FILE").orNull
 
 android {
     namespace = "io.github.ajilis.ccurestore"
-    compileSdk = 37
+    // Compose 2026.11 exige Android SDK 37.1 (version mineure d'Android 17).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.ajilis.ccurestore"
@@ -67,6 +72,7 @@ android {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

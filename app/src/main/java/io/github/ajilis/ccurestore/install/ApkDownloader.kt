@@ -29,7 +29,7 @@ class ApkDownloader(
             try {
                 call.execute().use { response ->
                     if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                    val body = response.body ?: throw IOException("Réponse vide")
+                    val body = response.body
                     val total = body.contentLength().takeIf { it > 0 } ?: asset.size
                     body.byteStream().use { input ->
                         partial.outputStream().use { output ->

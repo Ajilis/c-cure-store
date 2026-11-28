@@ -14,17 +14,20 @@ enum class AppStatus {
 object AssetSelector {
     /**
      * Choisit l'APK le plus adapté à l'appareil : d'abord celui qui cible l'ABI préférée
-     * avec le moins d'ABI superflues (APK découpé), sinon un APK universel.
+     * avec le moins d'ABI superflues (APK découpé), sinon un APK universel. À égalité,
+     * la variante prévue pour la version d'Android la plus récente compatible l'emporte
+     * (ex. « android11+ » plutôt que « android9-10 » sur un téléphone Android 14).
      */
     fun select(assets: List<CatalogAsset>, deviceAbis: List<String>, sdkInt: Int): CatalogAsset? {
         val compatible = assets.filter { (it.minSdk ?: 0) <= sdkInt }
+        val preference = compareBy<CatalogAsset>({ abisOf(it).size }, { -(it.minSdk ?: 0) }, { it.size })
         for (abi in deviceAbis) {
             compatible
                 .filter { abi in abisOf(it) }
-                .minWithOrNull(compareBy<CatalogAsset>({ abisOf(it).size }, { it.size }))
+                .minWithOrNull(preference)
                 ?.let { return it }
         }
-        return compatible.firstOrNull { abisOf(it).isEmpty() }
+        return compatible.filter { abisOf(it).isEmpty() }.minWithOrNull(preference)
     }
 
     /** ABI réelles si le catalogue a inspecté l'APK, sinon déduites du nom du fichier. */

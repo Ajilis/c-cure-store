@@ -29,7 +29,7 @@ class CatalogRepository(
         val request = Request.Builder().url(url).header("Cache-Control", "no-cache").build()
         http.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            val body = response.body?.string() ?: throw IOException("Réponse vide")
+            val body = response.body.string()
             val catalog = decode(body)
             val tmp = File(cacheFile.parentFile, "${cacheFile.name}.tmp")
             tmp.writeText(body)
