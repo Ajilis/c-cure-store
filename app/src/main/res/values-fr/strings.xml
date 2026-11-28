@@ -76,5 +76,6 @@
     <string name="warning_archived">Le projet d\'origine est archivé et n\'est plus maintenu.</string>
     <string name="warning_no_release">Ce projet ne publie pas encore d\'APK dans ses releases GitHub.</string>
     <string name="warning_prerelease">Il s\'agit d\'une pré-version (bêta).</string>
-    <string name="splash_tagline">Les applications libres, directement de leurs développeurs</string>
+    <string name="about_version">%1$s version %2$s</string>
+    <string name="about_catalog">Catalogue mis à jour le %1$s</string>
 </resources>

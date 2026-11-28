@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.ajilis.ccurestore.BuildConfig
 import io.github.ajilis.ccurestore.R
 import io.github.ajilis.ccurestore.data.AppStatus
 import io.github.ajilis.ccurestore.ui.AppItem
@@ -43,6 +44,10 @@ import io.github.ajilis.ccurestore.ui.components.AppRow
 import io.github.ajilis.ccurestore.ui.components.LargeTitle
 import io.github.ajilis.ccurestore.ui.components.SectionHeader
 import io.github.ajilis.ccurestore.ui.theme.Store
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /** Onglet « Applications » : une section par catégorie. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,6 +125,7 @@ fun UpdatesScreen(
                     AppRow(item, actions, showDivider = index < installed.lastIndex)
                 }
             }
+            item(key = "about") { AboutFooter(state.catalog?.generatedAt) }
         }
     }
 }
@@ -246,6 +252,34 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
                     modifier = Modifier.size(12.dp),
                 )
             }
+        }
+    }
+}
+
+/** Version du store et date du catalogue, en bas de l'onglet « Mises à jour ». */
+@Composable
+private fun AboutFooter(generatedAt: String?) {
+    val colors = Store.colors
+    val catalogDate = remember(generatedAt) {
+        generatedAt?.let {
+            runCatching {
+                DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                    .withZone(ZoneId.systemDefault())
+                    .format(Instant.parse(it))
+            }.getOrNull()
+        }
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth().padding(top = 36.dp, bottom = 24.dp, start = 20.dp, end = 20.dp),
+    ) {
+        Text(
+            stringResource(R.string.about_version, stringResource(R.string.app_name), BuildConfig.VERSION_NAME),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.secondaryLabel,
+        )
+        catalogDate?.let {
+            Text(stringResource(R.string.about_catalog, it), style = MaterialTheme.typography.bodySmall, color = colors.secondaryLabel)
         }
     }
 }

@@ -77,5 +77,7 @@
     <string name="warning_archived">The original project is archived and no longer maintained.</string>
     <string name="warning_no_release">This project does not publish an APK in its GitHub releases yet.</string>
     <string name="warning_prerelease">This is a pre-release (beta) version.</string>
-    <string name="splash_tagline">Open-source apps, straight from their developers</string>
+    <string name="splash_tagline" translatable="false">Les applications THE PHONE</string>
+    <string name="about_version">%1$s version %2$s</string>
+    <string name="about_catalog">Catalog updated %1$s</string>
 </resources>

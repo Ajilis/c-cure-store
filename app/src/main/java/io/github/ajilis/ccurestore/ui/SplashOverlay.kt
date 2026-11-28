@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.ajilis.ccurestore.BuildConfig
 import io.github.ajilis.ccurestore.R
 
 /**
@@ -91,6 +92,12 @@ fun SplashOverlay(modifier: Modifier = Modifier) {
                 trackColor = Color.White.copy(alpha = 0.18f),
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.height(18.dp))
+            Text(
+                stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
+                color = Color.White.copy(alpha = 0.55f),
+                fontSize = 12.sp,
             )
         }
     }
