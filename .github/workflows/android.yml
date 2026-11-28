@@ -76,11 +76,15 @@ jobs:
           VERSION="${TAG#v}"
           CODE="$(git rev-list --count HEAD)"
           ./gradlew --no-daemon assembleRelease -Pstore.versionName="$VERSION" -Pstore.versionCode="$CODE"
-          mv app/build/outputs/apk/release/app-release.apk "CCureStore-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "CCureStore-${VERSION}.apk"
+          # Nom fixe : https://github.com/<dépôt>/releases/latest/download/CCureStore.apk pointe toujours vers la dernière version
+          mv app/build/outputs/apk/release/app-release.apk CCureStore.apk
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BUILD_TOOLS/apksigner" verify --print-certs "CCureStore-${VERSION}.apk" | grep "SHA-256" | head -1
 
       - uses: softprops/action-gh-release@v3
         with:
-          files: CCureStore-*.apk
+          files: |
+            CCureStore-*.apk
+            CCureStore.apk
           generate_release_notes: true
