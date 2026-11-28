@@ -61,9 +61,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk | tail -1 | tee -a "$OU
 adb shell cmd locale set-app-locales "$PKG" --locales fr-FR || log "langue : échec"
 adb shell cmd uimode night no
 
-# 1. Aujourd'hui
-adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null
+# 0. Démarrage : écran système (logo), puis écran illustré
+adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
+sleep 0.3; shot 00a-demarrage-systeme
+sleep 0.9; shot 00b-ecran-accueil
 sleep 3; dismiss_dialogs
+
+# 1. Aujourd'hui
 wait_for "Obtainium|NewPipe|Breezy" 45
 sleep 6; dismiss_dialogs
 shot 01-aujourdhui
