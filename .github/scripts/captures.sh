@@ -68,7 +68,7 @@ for n in 1 2 3 4 5; do sleep 0.7; shot "00b-ecran-accueil-$n"; done
 sleep 2; dismiss_dialogs
 
 # 1. Aujourd'hui
-wait_for "Obtainium|NewPipe|Breezy" 45
+wait_for "Signal|Session|Bitwarden" 45
 sleep 6; dismiss_dialogs
 shot 01-aujourdhui
 swipe_up; shot 02-aujourdhui-suite
@@ -79,7 +79,7 @@ swipe_up; shot 04-applications-suite
 swipe_down; swipe_down
 
 # 3. Fiche d'une application
-click "^Obtainium$" && sleep 4 && shot 05-fiche
+click "^Session$" && sleep 4 && shot 05-fiche
 swipe_up; shot 06-fiche-nouveautes
 swipe_up; swipe_up; shot 07-fiche-informations
 swipe_down; swipe_down; swipe_down; swipe_down
@@ -106,19 +106,19 @@ if click "^Obtenir$"; then
     shot 11-etat-apres-telechargement
   fi
 fi
-adb shell pm list packages | grep -q "dev.imranr.obtainium" && log "RÉSULTAT : Obtainium est installé" || log "RÉSULTAT : Obtainium n'est pas installé"
+adb shell pm list packages | grep -q "network.loki.messenger" && log "RÉSULTAT : Session est installé" || log "RÉSULTAT : Session n'est pas installé"
 
 # 5. Mises à jour et recherche
 click "^Mises à jour$" && sleep 3 && shot 13-mises-a-jour
 click "^Recherche$" && sleep 3 && shot 14-recherche
-click "^Applications, d" && sleep 1 && adb shell input text "gallery" && sleep 2
+click "^Applications, d" && sleep 1 && adb shell input text "signal" && sleep 2
 adb shell input keyevent KEYCODE_BACK && sleep 1 && shot 15-resultats
 
 # 6. Thème sombre
 click "^Aujourd'hui$" && sleep 2
 adb shell cmd uimode night yes && sleep 3
 adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null && sleep 5 && dismiss_dialogs && shot 16-aujourdhui-sombre
-click "^Obtainium$" && sleep 4 && shot 17-fiche-sombre
+click "^Session$" && sleep 4 && shot 17-fiche-sombre
 
 # 7. Nouveau démarrage à froid (application déjà optimisée) : écran illustré
 adb shell cmd uimode night no
