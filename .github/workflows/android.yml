@@ -79,7 +79,7 @@ jobs:
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BUILD_TOOLS/apksigner" verify --print-certs "CCureStore-${VERSION}.apk" | grep "SHA-256" | head -1
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: CCureStore-*.apk
           generate_release_notes: true
