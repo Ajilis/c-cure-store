@@ -9,7 +9,11 @@ val keystoreFile = providers.environmentVariable("STORE_KEYSTORE_FILE").orNull
 
 android {
     namespace = "io.github.ajilis.ccurestore"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.ajilis.ccurestore"

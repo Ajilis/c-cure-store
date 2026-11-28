@@ -24,6 +24,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Versions résolues (diagnostic)
+        run: ./gradlew --no-daemon :app:dependencyInsight --configuration debugRuntimeClasspath --dependency com.squareup.okhttp3:okhttp
+
       - name: Tests unitaires
         run: ./gradlew --no-daemon testDebugUnitTest
 
