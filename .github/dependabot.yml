@@ -1,13 +1,20 @@
 version: 2
 updates:
+  # Bibliothèques Android : les mises à jour mineures et correctives sont
+  # regroupées en une seule Pull Request par semaine ; les versions majeures
+  # restent séparées pour être testées une par une.
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: weekly
     groups:
-      androidx:
-        patterns: ["androidx.*"]
+      mineures:
+        update-types: ["minor", "patch"]
+  # Actions GitHub : une seule Pull Request par mois, toutes versions confondues.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
