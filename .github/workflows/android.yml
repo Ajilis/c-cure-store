@@ -35,6 +35,32 @@ jobs:
           name: apk-debug
           path: app/build/outputs/apk/debug/*.apk
 
+  # Chaque push sur main publie l'APK de debug en pré-release « test » (lien fixe) :
+  # https://github.com/<dépôt>/releases/download/test/CCureStore-test.apk
+  # Une pré-release n'est jamais « latest » : le lien officiel n'est pas concerné.
+  test-release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk-debug
+          path: apk
+
+      - name: Pré-release « test »
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp apk/*.apk CCureStore-test.apk
+          gh release delete test --cleanup-tag --yes || true
+          gh release create test CCureStore-test.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Version de test" \
+            --notes "APK de test signé avec la clé de debug Android (commit ${GITHUB_SHA::7}). Il s'installe à côté de la version officielle sous le nom « C-Cure Store (test) »."
+
   # Pousser un tag vX.Y.Z publie un APK signé dans les releases de ce dépôt.
   # Le store peut alors se lister lui-même dans le catalogue et se mettre à jour.
   release:

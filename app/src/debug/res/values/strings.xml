@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- La version de test s'installe à côté de la version officielle : on les distingue sur l'écran d'accueil. -->
+    <string name="app_name" translatable="false">C-Cure Store (test)</string>
+</resources>
