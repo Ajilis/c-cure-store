@@ -46,57 +46,74 @@ wait_for() {
   log "délai dépassé : « $1 »"; return 1
 }
 
+# Ferme les fenêtres « … ne répond pas » que l'émulateur affiche parfois au démarrage.
+dismiss_dialogs() {
+  local xy; xy=$(find_xy "^(Wait|Attendre|OK)$" autre)
+  if [ -n "$xy" ]; then adb shell input tap $xy; log "fenêtre système fermée"; sleep 1; fi
+}
+swipe_up() { adb shell input swipe 540 1800 540 700 350; sleep 2; }
+swipe_down() { adb shell input swipe 540 700 540 1900 250; sleep 1; }
+
+log "attente de la stabilisation de l'émulateur"
+sleep 25
+dismiss_dialogs
 adb install -r app/build/outputs/apk/debug/app-debug.apk | tail -1 | tee -a "$OUT/journal.txt"
 adb shell cmd locale set-app-locales "$PKG" --locales fr-FR || log "langue : échec"
 adb shell cmd uimode night no
 
-# 1. Catalogue
+# 1. Aujourd'hui
 adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null
-wait_for "Obtainium" 45
-sleep 6   # laisse le temps aux icônes de se charger
-shot 01-catalogue
+sleep 3; dismiss_dialogs
+wait_for "Obtainium|NewPipe|Breezy" 45
+sleep 6; dismiss_dialogs
+shot 01-aujourdhui
+swipe_up; shot 02-aujourdhui-suite
 
-# 2. Fiche avec avertissement (NewPipe), puis fiche d'Obtainium
-if click "^NewPipe$"; then sleep 3; shot 02-fiche-newpipe; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
-click "^Obtainium$" && sleep 3 && shot 03-fiche-obtainium
-adb shell input swipe 540 1700 540 700 400 && sleep 2 && shot 04-fiche-notes-de-version
-adb shell input swipe 540 700 540 1900 300 && sleep 1
+# 2. Applications par catégorie
+click "^Applications$" && sleep 3 && shot 03-applications
+swipe_up; shot 04-applications-suite
+swipe_down; swipe_down
 
-# 3. Installation complète : autorisation unique, téléchargement, confirmation Android
-if click "^Installer$"; then
+# 3. Fiche d'une application
+click "^Obtainium$" && sleep 4 && shot 05-fiche
+swipe_up; shot 06-fiche-nouveautes
+swipe_up; swipe_up; shot 07-fiche-informations
+swipe_down; swipe_down; swipe_down; swipe_down
+
+# 4. Installation complète : autorisation unique, téléchargement, confirmation Android
+if click "^Obtenir$"; then
   sleep 2
   if [ -n "$(find_xy 'Ouvrir les réglages')" ]; then
-    shot 05-autorisation-store
+    shot 08-autorisation-store
     click "Ouvrir les réglages"
     if wait_for "Allow from this source|Autoriser cette source" 20 autre; then
-      sleep 1 && shot 06-reglage-android
+      sleep 1 && shot 09-reglage-android
       click "Allow from this source|Autoriser cette source" autre && sleep 1
     fi
     adb shell input keyevent KEYCODE_BACK && sleep 2
-    click "^Installer$"
+    click "^Obtenir$"
   fi
-  sleep 1 && shot 07-telechargement
+  sleep 1 && shot 10-telechargement
   if wait_for "^(Install|Installer|INSTALL|INSTALLER)$" 90 autre; then
-    sleep 1 && shot 08-confirmation-android
+    sleep 1 && shot 11-confirmation-android
     click "^(Install|Installer|INSTALL|INSTALLER)$" autre
-    if wait_for "^Ouvrir$" 60; then sleep 2 && shot 09-installee; fi
+    if wait_for "^Ouvrir$" 60; then sleep 2 && shot 12-installee; fi
   else
-    shot 08-etat-apres-telechargement
+    shot 11-etat-apres-telechargement
   fi
 fi
 adb shell pm list packages | grep -q "dev.imranr.obtainium" && log "RÉSULTAT : Obtainium est installé" || log "RÉSULTAT : Obtainium n'est pas installé"
 
-# 4. Recherche et filtre
-adb shell input keyevent KEYCODE_BACK && sleep 2
-click "Rechercher" || adb shell input tap 540 390
-sleep 1 && adb shell input text "gallery" && sleep 2
-adb shell input keyevent KEYCODE_BACK && sleep 1 && shot 10-recherche
-click "Effacer" && sleep 1
-click "^Installées" && sleep 2 && shot 11-filtre-installees
-click "^Toutes$" && sleep 1
+# 5. Mises à jour et recherche
+click "^Mises à jour$" && sleep 3 && shot 13-mises-a-jour
+click "^Recherche$" && sleep 3 && shot 14-recherche
+click "^Applications, d" && sleep 1 && adb shell input text "gallery" && sleep 2
+adb shell input keyevent KEYCODE_BACK && sleep 1 && shot 15-resultats
 
-# 5. Thème sombre
+# 6. Thème sombre
+click "^Aujourd'hui$" && sleep 2
 adb shell cmd uimode night yes && sleep 3
-adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null && sleep 4 && shot 12-catalogue-sombre
+adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null && sleep 5 && dismiss_dialogs && shot 16-aujourdhui-sombre
+click "^Obtainium$" && sleep 4 && shot 17-fiche-sombre
 log "fin"
 exit 0

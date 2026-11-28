@@ -5,7 +5,7 @@ name: Captures d'écran
 on:
   workflow_dispatch:
   push:
-    branches: ["maj/captures"]
+    branches: ["maj/captures", "maj/interface-ios"]
 
 permissions:
   contents: write
