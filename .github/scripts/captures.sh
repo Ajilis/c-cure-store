@@ -48,7 +48,6 @@ wait_for() {
 
 adb install -r app/build/outputs/apk/debug/app-debug.apk | tail -1 | tee -a "$OUT/journal.txt"
 adb shell cmd locale set-app-locales "$PKG" --locales fr-FR || log "langue : échec"
-adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow || log "appops : échec"
 adb shell cmd uimode night no
 
 # 1. Catalogue
@@ -57,33 +56,47 @@ wait_for "Obtainium" 45
 sleep 6   # laisse le temps aux icônes de se charger
 shot 01-catalogue
 
-# 2. Fiche d'une application
-click "^Obtainium$" && sleep 3 && shot 02-fiche-obtainium
-adb shell input swipe 540 1700 540 700 400 && sleep 2 && shot 03-fiche-details
+# 2. Fiche avec avertissement (NewPipe), puis fiche d'Obtainium
+if click "^NewPipe$"; then sleep 3; shot 02-fiche-newpipe; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+click "^Obtainium$" && sleep 3 && shot 03-fiche-obtainium
+adb shell input swipe 540 1700 540 700 400 && sleep 2 && shot 04-fiche-notes-de-version
 adb shell input swipe 540 700 540 1900 300 && sleep 1
 
-# 3. Installation complète par PackageInstaller
+# 3. Installation complète : autorisation unique, téléchargement, confirmation Android
 if click "^Installer$"; then
-  sleep 2 && shot 04-telechargement
-  if wait_for "^(Install|Installer|INSTALL|INSTALLER)$" 60 autre; then
-    sleep 1 && shot 05-confirmation-android
+  sleep 2
+  if [ -n "$(find_xy 'Ouvrir les réglages')" ]; then
+    shot 05-autorisation-store
+    click "Ouvrir les réglages"
+    if wait_for "Allow from this source|Autoriser cette source" 20 autre; then
+      sleep 1 && shot 06-reglage-android
+      click "Allow from this source|Autoriser cette source" autre && sleep 1
+    fi
+    adb shell input keyevent KEYCODE_BACK && sleep 2
+    click "^Installer$"
+  fi
+  sleep 1 && shot 07-telechargement
+  if wait_for "^(Install|Installer|INSTALL|INSTALLER)$" 90 autre; then
+    sleep 1 && shot 08-confirmation-android
     click "^(Install|Installer|INSTALL|INSTALLER)$" autre
-    if wait_for "^Ouvrir$" 60; then sleep 2 && shot 06-installee; fi
+    if wait_for "^Ouvrir$" 60; then sleep 2 && shot 09-installee; fi
   else
-    shot 05-etat-apres-telechargement
+    shot 08-etat-apres-telechargement
   fi
 fi
 adb shell pm list packages | grep -q "dev.imranr.obtainium" && log "RÉSULTAT : Obtainium est installé" || log "RÉSULTAT : Obtainium n'est pas installé"
 
 # 4. Recherche et filtre
 adb shell input keyevent KEYCODE_BACK && sleep 2
-click "Rechercher" && adb shell input text "gallery" && sleep 2 && adb shell input keyevent KEYCODE_BACK && sleep 1 && shot 07-recherche
+click "Rechercher" || adb shell input tap 540 390
+sleep 1 && adb shell input text "gallery" && sleep 2
+adb shell input keyevent KEYCODE_BACK && sleep 1 && shot 10-recherche
 click "Effacer" && sleep 1
-click "^Installées" && sleep 2 && shot 08-filtre-installees
+click "^Installées" && sleep 2 && shot 11-filtre-installees
 click "^Toutes$" && sleep 1
 
 # 5. Thème sombre
 adb shell cmd uimode night yes && sleep 3
-adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null && sleep 4 && shot 09-catalogue-sombre
+adb shell am start -W -n "$PKG/$ACTIVITY" >/dev/null && sleep 4 && shot 12-catalogue-sombre
 log "fin"
 exit 0

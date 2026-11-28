@@ -30,6 +30,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.ajilis.ccurestore.R
 import io.github.ajilis.ccurestore.data.AppStatus
+import io.github.ajilis.ccurestore.data.ReleaseNotes
 import io.github.ajilis.ccurestore.data.displayVersion
 import io.github.ajilis.ccurestore.ui.AppItem
 import io.github.ajilis.ccurestore.ui.Task
@@ -100,7 +102,7 @@ fun AppDetailScreen(
                 }
             }
             item.app.release?.notes?.takeIf { it.isNotBlank() }?.let { notes ->
-                ReleaseNotes(notes)
+                ReleaseNotesSection(notes)
             }
             Footer(item)
         }
@@ -262,11 +264,12 @@ private fun Links(item: AppItem) {
 }
 
 @Composable
-private fun ReleaseNotes(notes: String) {
+private fun ReleaseNotesSection(notes: String) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val text = remember(notes) { ReleaseNotes.toPlainText(notes) }
     Section(stringResource(R.string.section_release_notes)) {
         Text(
-            notes,
+            text,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = if (expanded) Int.MAX_VALUE else 8,
             overflow = TextOverflow.Ellipsis,
