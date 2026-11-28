@@ -2,7 +2,8 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    # Les branches maj/* sont testées sans Pull Request (mises à jour préparées hors de GitHub).
+    branches: [main, "maj/**"]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
