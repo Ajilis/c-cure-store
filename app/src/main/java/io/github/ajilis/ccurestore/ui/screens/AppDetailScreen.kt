@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -108,23 +109,26 @@ private fun Header(item: AppItem, actions: AppActions) {
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp)) {
         AppIcon(item.app.iconUrl, 118.dp)
         Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f).height(118.dp)) {
-            Text(
-                item.app.name,
-                style = MaterialTheme.typography.headlineSmall,
-                color = colors.label,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                item.app.summary.ifBlank { item.app.author.orEmpty() },
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.secondaryLabel,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.weight(1f))
-            GetButton(item, actions, filled = true)
+        // Au moins la hauteur de l'icône, mais la colonne s'agrandit quand le texte est grand
+        // (police agrandie dans les réglages du téléphone) : le bouton n'est jamais rogné.
+        Column(Modifier.weight(1f).heightIn(min = 118.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Text(
+                    item.app.name,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = colors.label,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    item.app.summary.ifBlank { item.app.author.orEmpty() },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.secondaryLabel,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            GetButton(item, actions, filled = true, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

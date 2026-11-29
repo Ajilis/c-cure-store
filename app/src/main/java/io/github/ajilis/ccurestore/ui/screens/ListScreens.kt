@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -217,7 +218,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         modifier = Modifier
             .padding(horizontal = 20.dp, vertical = 4.dp)
             .fillMaxWidth()
-            .height(40.dp)
+            .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(11.dp))
             .background(colors.fill)
             .padding(horizontal = 10.dp),

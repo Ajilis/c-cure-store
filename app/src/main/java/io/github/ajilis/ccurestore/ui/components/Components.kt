@@ -297,6 +297,7 @@ fun TabBar(selected: StoreTab, updates: Int, onSelect: (StoreTab) -> Unit) {
     val colors = Store.colors
     Column(Modifier.fillMaxWidth().background(colors.tabBar)) {
         HorizontalDivider(thickness = 0.5.dp, color = colors.separator)
+        // Hauteur fixe : les onglets remplissent la hauteur de la barre (fillMaxHeight).
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp)) {
             StoreTab.entries.forEach { tab ->
                 val color = if (tab == selected) colors.accent else colors.secondaryLabel
