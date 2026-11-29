@@ -50,16 +50,25 @@ jobs:
           name: apk-debug
           path: apk
 
+      # apksigner (lecture du certificat) a besoin de Java.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Pré-release « test »
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           cp apk/*.apk CCureStore-test.apk
+          BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs CCureStore-test.apk | grep -m1 "SHA-256" | awk '{print $NF}')"
+          echo "Certificat de la version de test : $CERT"
           gh release delete test --cleanup-tag --yes || true
           gh release create test CCureStore-test.apk --prerelease --target "$GITHUB_SHA" \
             --title "Version de test" \
-            --notes "APK de test signé avec la clé de debug Android (commit ${GITHUB_SHA::7}). Il s'installe à côté de la version officielle sous le nom « C-Cure Store (test) »."
+            --notes "APK de test signé avec la clé de debug Android (commit ${GITHUB_SHA::7}). Il s'installe à côté de la version officielle sous le nom « C-Cure Store (test) ». Certificat SHA-256 : ${CERT}"
 
   # Pousser un tag vX.Y.Z publie un APK signé dans les releases de ce dépôt.
   # Le store peut alors se lister lui-même dans le catalogue et se mettre à jour.

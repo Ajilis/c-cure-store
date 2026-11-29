@@ -26,6 +26,14 @@ android {
     }
 
     signingConfigs {
+        // Clé fixe pour la version de test : sans elle, chaque machine de CI signe avec une
+        // clé de debug aléatoire et une version de test ne s'installe pas par-dessus la précédente.
+        getByName("debug") {
+            storeFile = file("test-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (keystoreFile != null) {
             create("release") {
                 storeFile = file(keystoreFile)

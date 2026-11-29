@@ -11,3 +11,6 @@
 .cxx/
 *.jks
 *.keystore
+
+# Clé de la version de test (non secrète) : même signature d'une version de test à l'autre.
+!app/test-debug.keystore
