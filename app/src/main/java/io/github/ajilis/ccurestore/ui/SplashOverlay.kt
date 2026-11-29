@@ -73,7 +73,7 @@ fun SplashOverlay(modifier: Modifier = Modifier) {
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    stringResource(R.string.app_name),
+                    stringResource(R.string.brand_name),
                     color = Color.White,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,

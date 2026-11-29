@@ -17,6 +17,8 @@
     <string name="af_tracking">Tracks or reports your activity</string>
     <string name="af_upstreamnonfree">The upstream code is not entirely free</string>
     <string name="app_name" translatable="false">C-Cure Store</string>
+    <!-- Nom de marque affiché sur l'écran de démarrage, identique en version de test. -->
+    <string name="brand_name" translatable="false">C-Cure Store</string>
     <string name="app_not_found">This app is no longer in the catalog.</string>
     <string name="category_other">Other</string>
     <string name="compat_value">Android %1$s or later</string>
