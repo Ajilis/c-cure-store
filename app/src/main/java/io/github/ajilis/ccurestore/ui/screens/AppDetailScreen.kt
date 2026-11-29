@@ -89,6 +89,7 @@ fun AppDetailScreen(
             Header(item, actions)
             Stats(item)
             Warnings(item)
+            ConfigSection(item, actions)
             ReleaseSection(item, actions)
             if (item.app.description.isNotBlank()) {
                 SectionHeader(stringResource(R.string.section_description))

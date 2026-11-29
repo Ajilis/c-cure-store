@@ -36,8 +36,24 @@ data class CatalogApp(
     /** Empreintes SHA-256 de certificat acceptées ; vide = pas d'épinglage. */
     val signingCertSha256: List<String> = emptyList(),
     val addedAt: String? = null,
+    /** Fichier de configuration proposé avec l'application (bouton « Installer la configuration »). */
+    val config: CatalogConfig? = null,
     /** null si le projet ne publie pas (encore) d'APK dans ses releases. */
     val release: CatalogRelease? = null,
+)
+
+@Serializable
+data class CatalogConfig(
+    /** Chemin relatif à l'adresse du catalogue (index.json), ex. configs/<id>/<fichier>. */
+    val path: String,
+    val fileName: String,
+    val size: Long = 0,
+    /** Obligatoire : le fichier est rejeté s'il ne correspond pas. */
+    val sha256: String = "",
+    val title: String? = null,
+    val description: String? = null,
+    /** Étapes d'import dans l'application, affichées après l'enregistrement. */
+    val steps: List<String> = emptyList(),
 )
 
 @Serializable

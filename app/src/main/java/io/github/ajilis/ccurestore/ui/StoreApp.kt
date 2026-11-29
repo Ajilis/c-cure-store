@@ -3,6 +3,8 @@ package io.github.ajilis.ccurestore.ui
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,6 +43,7 @@ import io.github.ajilis.ccurestore.ui.components.AppActions
 import io.github.ajilis.ccurestore.ui.components.StoreTab
 import io.github.ajilis.ccurestore.ui.components.TabBar
 import io.github.ajilis.ccurestore.ui.screens.AppDetailScreen
+import io.github.ajilis.ccurestore.ui.screens.ConfigGuideDialog
 import io.github.ajilis.ccurestore.ui.screens.AppsScreen
 import io.github.ajilis.ccurestore.ui.screens.SearchScreen
 import io.github.ajilis.ccurestore.ui.screens.TodayScreen
@@ -56,7 +59,7 @@ fun StoreApp(viewModel: StoreViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     var tab by rememberSaveable { mutableStateOf(StoreTab.TODAY) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val items = remember(state.catalog, state.installed, state.tasks) { state.items() }
+    val items = remember(state.catalog, state.installed, state.tasks, state.configTasks) { state.items() }
     val updateCount = items.count { it.status == AppStatus.UPDATE_AVAILABLE }
     val listStates = StoreTab.entries.associateWith { rememberLazyListState() }
 
@@ -76,7 +79,28 @@ fun StoreApp(viewModel: StoreViewModel) {
                 }
             },
             openUrl = { url -> runCatching { uriHandler.openUri(url) } },
+            installConfig = viewModel::installConfig,
+            showConfigGuide = viewModel::showConfigGuide,
         )
+    }
+
+    // Android 8–9 : le fichier de configuration est enregistré là où l'utilisateur le choisit.
+    val saveConfigLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri -> viewModel.saveConfigTo(uri) }
+    LaunchedEffect(state.configSaveRequest) {
+        val fileName = state.configSaveRequest ?: return@LaunchedEffect
+        viewModel.configSaveRequestLaunched()
+        runCatching { saveConfigLauncher.launch(fileName) }.onFailure { viewModel.saveConfigTo(null) }
+    }
+
+    state.configGuide?.let { appId ->
+        val item = items.firstOrNull { it.app.id == appId }
+        if (item?.app?.config != null) {
+            ConfigGuideDialog(item, onOpen = { actions.open(appId) }, onDismiss = viewModel::dismissConfigGuide)
+        } else {
+            LaunchedEffect(appId) { viewModel.dismissConfigGuide() }
+        }
     }
 
     LaunchedEffect(state.message?.id) {

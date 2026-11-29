@@ -1,6 +1,7 @@
 package io.github.ajilis.ccurestore.ui
 
 import android.app.Application
+import android.net.Uri
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -16,6 +17,7 @@ import io.github.ajilis.ccurestore.data.InstalledApp
 import io.github.ajilis.ccurestore.data.UnsupportedCatalogException
 import io.github.ajilis.ccurestore.data.statusOf
 import io.github.ajilis.ccurestore.install.ApkVerificationException
+import io.github.ajilis.ccurestore.install.ConfigIntegrityException
 import io.github.ajilis.ccurestore.install.InstallEvent
 import io.github.ajilis.ccurestore.install.InstallEvents
 import kotlinx.coroutines.CancellationException
@@ -38,6 +40,13 @@ sealed interface Task {
     data object AwaitingUser : Task
 }
 
+/** Fichier de configuration d'une application (voir CatalogConfig). */
+sealed interface ConfigTask {
+    data object Downloading : ConfigTask
+    /** inDownloads : enregistré dans Téléchargements (Android 10+) ou à l'emplacement choisi. */
+    data class Saved(val fileName: String, val inDownloads: Boolean) : ConfigTask
+}
+
 enum class AppFilter { ALL, INSTALLED, UPDATES }
 
 data class AppItem(
@@ -46,6 +55,7 @@ data class AppItem(
     val installed: InstalledApp?,
     val status: AppStatus,
     val task: Task?,
+    val configTask: ConfigTask? = null,
 )
 
 data class UiMessage(val text: String, val id: Long = System.nanoTime())
@@ -62,6 +72,11 @@ data class StoreUiState(
     val category: String? = null,
     val message: UiMessage? = null,
     val needsInstallPermission: Boolean = false,
+    val configTasks: Map<String, ConfigTask> = emptyMap(),
+    /** Application dont le guide d'import de configuration est affiché. */
+    val configGuide: String? = null,
+    /** Android 8–9 : nom de fichier à proposer dans le sélecteur « Enregistrer sous ». */
+    val configSaveRequest: String? = null,
 ) {
     val categories: List<String>
         get() = catalog?.apps.orEmpty().flatMap { it.categories }.distinct().sorted()
@@ -70,7 +85,7 @@ data class StoreUiState(
         catalog?.apps.orEmpty().map { app ->
             val asset = app.release?.assets?.let { AssetSelector.select(it, deviceAbis, sdkInt) }
             val installedApp = installed[app.id]
-            AppItem(app, asset, installedApp, statusOf(app, asset, installedApp), tasks[app.id])
+            AppItem(app, asset, installedApp, statusOf(app, asset, installedApp), tasks[app.id], configTasks[app.id])
         }
 }
 
@@ -81,6 +96,9 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<StoreUiState> = _state.asStateFlow()
 
     private val jobs = mutableMapOf<String, Job>()
+    private var pendingConfig: PendingConfig? = null
+
+    private class PendingConfig(val appId: String, val fileName: String, val bytes: ByteArray)
     private val downloadedFiles = mutableMapOf<String, File>()
 
     init {
@@ -182,6 +200,85 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         jobs.remove(packageName)?.cancel()
         finish(packageName)
     }
+
+    // ------------------------------------------------------------------ configuration
+
+    fun installConfig(item: AppItem) {
+        val app = item.app
+        val config = app.config ?: return
+        if (_state.value.configTasks[app.id] == ConfigTask.Downloading) return
+        viewModelScope.launch {
+            setConfigTask(app.id, ConfigTask.Downloading)
+            val bytes = try {
+                container.configFiles.download(config)
+            } catch (e: CancellationException) {
+                clearConfigTask(app.id)
+                throw e
+            } catch (e: ConfigIntegrityException) {
+                clearConfigTask(app.id)
+                showMessage(text(R.string.config_integrity_failed))
+                return@launch
+            } catch (e: Exception) {
+                clearConfigTask(app.id)
+                showMessage(text(R.string.config_download_failed, app.name))
+                return@launch
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                try {
+                    container.configFiles.saveToDownloads(config.fileName, bytes)
+                    configSaved(app.id, ConfigTask.Saved(config.fileName, inDownloads = true))
+                } catch (e: CancellationException) {
+                    clearConfigTask(app.id)
+                    throw e
+                } catch (e: Exception) {
+                    clearConfigTask(app.id)
+                    showMessage(text(R.string.config_save_failed))
+                }
+            } else {
+                // Pas d'accès direct à Téléchargements avant Android 10 sans permission : on demande où enregistrer.
+                pendingConfig = PendingConfig(app.id, config.fileName, bytes)
+                _state.update { it.copy(configSaveRequest = config.fileName) }
+            }
+        }
+    }
+
+    /** Le sélecteur « Enregistrer sous » a été ouvert. */
+    fun configSaveRequestLaunched() = _state.update { it.copy(configSaveRequest = null) }
+
+    /** Résultat du sélecteur « Enregistrer sous » (null = annulé). */
+    fun saveConfigTo(uri: Uri?) {
+        val pending = pendingConfig ?: return
+        pendingConfig = null
+        _state.update { it.copy(configSaveRequest = null) }
+        if (uri == null) {
+            clearConfigTask(pending.appId)
+            return
+        }
+        viewModelScope.launch {
+            try {
+                container.configFiles.saveTo(uri, pending.bytes)
+                configSaved(pending.appId, ConfigTask.Saved(pending.fileName, inDownloads = false))
+            } catch (e: CancellationException) {
+                clearConfigTask(pending.appId)
+                throw e
+            } catch (e: Exception) {
+                clearConfigTask(pending.appId)
+                showMessage(text(R.string.config_save_failed))
+            }
+        }
+    }
+
+    fun showConfigGuide(appId: String) = _state.update { it.copy(configGuide = appId) }
+    fun dismissConfigGuide() = _state.update { it.copy(configGuide = null) }
+
+    private fun configSaved(appId: String, saved: ConfigTask.Saved) =
+        _state.update { it.copy(configTasks = it.configTasks + (appId to saved), configGuide = appId) }
+
+    private fun setConfigTask(appId: String, task: ConfigTask) =
+        _state.update { it.copy(configTasks = it.configTasks + (appId to task)) }
+
+    private fun clearConfigTask(appId: String) =
+        _state.update { it.copy(configTasks = it.configTasks - appId) }
 
     private fun onInstallEvent(event: InstallEvent) {
         val name = _state.value.catalog?.apps?.firstOrNull { it.id == event.packageName }?.name

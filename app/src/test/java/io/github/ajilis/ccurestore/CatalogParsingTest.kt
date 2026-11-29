@@ -33,6 +33,18 @@ class CatalogParsingTest {
         assertTrue(catalog.apps.single().categories.isEmpty())
     }
 
+    @Test
+    fun parsesConfigFile() {
+        val json = """{"formatVersion":1,"apps":[{"id":"a.b","name":"A","repo":"o/r","repoUrl":"https://github.com/o/r",
+            "config":{"path":"configs/a.b/reglages.gz","fileName":"reglages.gz","size":3,
+            "sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","title":null,
+            "steps":["Ouvrez A","Importez le fichier"]}}]}"""
+        val config = CatalogRepository.decode(json).apps.single().config!!
+        assertEquals("configs/a.b/reglages.gz", config.path)
+        assertEquals(listOf("Ouvrez A", "Importez le fichier"), config.steps)
+        assertNull(config.title)
+    }
+
     @Test(expected = UnsupportedCatalogException::class)
     fun rejectsNewerFormat() {
         CatalogRepository.decode("""{"formatVersion":2,"apps":[]}""")

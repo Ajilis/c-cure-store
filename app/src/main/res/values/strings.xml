@@ -82,4 +82,20 @@
     <string name="splash_tagline" translatable="false">Les applications THE PHONE</string>
     <string name="about_version">%1$s version %2$s</string>
     <string name="about_catalog">Catalog updated %1$s</string>
+    <!-- Configuration file provided by the catalog -->
+    <string name="section_config">Configuration</string>
+    <string name="config_default_title">Configuration</string>
+    <string name="config_install">Install</string>
+    <string name="config_again">Reinstall</string>
+    <string name="config_how">How to import it?</string>
+    <string name="config_requires_app">Install %1$s first to import this configuration.</string>
+    <string name="config_guide_title">Import the configuration</string>
+    <string name="config_saved_downloads">The file “%1$s” was saved to the Downloads folder.</string>
+    <string name="config_saved_chosen">The file “%1$s” was saved to the chosen location.</string>
+    <string name="config_guide_intro">To import it into %1$s:</string>
+    <string name="config_open_app">Open %1$s</string>
+    <string name="config_close">Close</string>
+    <string name="config_download_failed">Couldn\'t download the configuration for %1$s.</string>
+    <string name="config_integrity_failed">The configuration file doesn\'t match the catalog: saving cancelled.</string>
+    <string name="config_save_failed">Couldn\'t save the configuration file.</string>
 </resources>

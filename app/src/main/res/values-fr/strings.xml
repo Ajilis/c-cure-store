@@ -78,4 +78,20 @@
     <string name="warning_prerelease">Il s\'agit d\'une pré-version (bêta).</string>
     <string name="about_version">%1$s version %2$s</string>
     <string name="about_catalog">Catalogue mis à jour le %1$s</string>
+    <!-- Fichier de configuration proposé par le catalogue -->
+    <string name="section_config">Configuration</string>
+    <string name="config_default_title">Configuration</string>
+    <string name="config_install">Installer</string>
+    <string name="config_again">Réinstaller</string>
+    <string name="config_how">Comment l\'importer ?</string>
+    <string name="config_requires_app">Installez d\'abord %1$s pour pouvoir importer cette configuration.</string>
+    <string name="config_guide_title">Importer la configuration</string>
+    <string name="config_saved_downloads">Le fichier « %1$s » a été enregistré dans le dossier Téléchargements.</string>
+    <string name="config_saved_chosen">Le fichier « %1$s » a été enregistré à l\'emplacement choisi.</string>
+    <string name="config_guide_intro">Pour l\'importer dans %1$s :</string>
+    <string name="config_open_app">Ouvrir %1$s</string>
+    <string name="config_close">Fermer</string>
+    <string name="config_download_failed">Impossible de télécharger la configuration de %1$s.</string>
+    <string name="config_integrity_failed">Le fichier de configuration ne correspond pas à celui du catalogue : enregistrement annulé.</string>
+    <string name="config_save_failed">Impossible d\'enregistrer le fichier de configuration.</string>
 </resources>

@@ -64,6 +64,8 @@ class AppActions(
     val open: (String) -> Unit,
     val uninstall: (String) -> Unit,
     val openUrl: (String) -> Unit,
+    val installConfig: (AppItem) -> Unit = {},
+    val showConfigGuide: (String) -> Unit = {},
 )
 
 enum class StoreTab(@StringRes val label: Int, @DrawableRes val icon: Int) {

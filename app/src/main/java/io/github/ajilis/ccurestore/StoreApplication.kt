@@ -11,6 +11,7 @@ import io.github.ajilis.ccurestore.data.CatalogRepository
 import io.github.ajilis.ccurestore.data.InstalledAppsRepository
 import io.github.ajilis.ccurestore.install.ApkDownloader
 import io.github.ajilis.ccurestore.install.ApkInstaller
+import io.github.ajilis.ccurestore.install.ConfigFiles
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -57,4 +58,5 @@ class AppContainer(context: Context) {
     val installedApps = InstalledAppsRepository(appContext)
     val downloader = ApkDownloader(httpClient, File(appContext.cacheDir, "apks"))
     val installer = ApkInstaller(appContext)
+    val configFiles = ConfigFiles(appContext, httpClient, BuildConfig.CATALOG_URL)
 }
