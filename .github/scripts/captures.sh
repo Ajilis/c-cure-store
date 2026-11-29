@@ -125,5 +125,10 @@ adb shell cmd uimode night no
 adb shell am force-stop "$PKG" && sleep 1
 adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
 for n in 1 2 3 4; do sleep 0.5; shot "18-redemarrage-$n"; done
+
+# 8. Icône de l'application : écran d'accueil puis tiroir d'applications
+sleep 3
+adb shell input keyevent KEYCODE_HOME && sleep 2 && shot 19-ecran-accueil-android
+swipe_up && sleep 1 && shot 20-tiroir-applications
 log "fin"
 exit 0
