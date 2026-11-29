@@ -69,7 +69,7 @@ Dépendances : Compose Material 3, OkHttp, kotlinx.serialization, Coil.
    ```
 2. Dans **Settings → Secrets and variables → Actions**, ajouter `STORE_KEYSTORE_BASE64`,
    `STORE_KEYSTORE_PASSWORD`, `STORE_KEY_ALIAS` (`store`) et `STORE_KEY_PASSWORD`.
-3. `git tag v0.1.0 && git push --tags` : le workflow publie `CCureStore-0.1.0.apk` dans les releases.
+3. `git tag v1.5 && git push --tags` : le workflow publie `CCureStore-1.5.apk` dans les releases.
 4. Pour que le store se mette à jour lui-même, ajouter sa fiche au catalogue
    (`apps/io.github.ajilis.ccurestore.json`, `repo: Ajilis/c-cure-store`), avec l'empreinte affichée
    par le workflow dans `signingCertSha256`.
