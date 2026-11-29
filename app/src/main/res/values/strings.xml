@@ -87,7 +87,7 @@
     <string name="config_default_title">Configuration</string>
     <string name="config_install">Install</string>
     <string name="config_again">Reinstall</string>
-    <string name="config_how">How to import it?</string>
+    <string name="config_how">Help</string>
     <string name="config_requires_app">Install %1$s first to import this configuration.</string>
     <string name="config_guide_title">Import the configuration</string>
     <string name="config_saved_downloads">The file “%1$s” was saved to the Downloads folder.</string>

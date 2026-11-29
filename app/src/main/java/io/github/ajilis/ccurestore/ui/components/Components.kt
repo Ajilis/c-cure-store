@@ -253,12 +253,22 @@ fun SectionHeader(title: String, actionLabel: String? = null, onAction: (() -> U
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = colors.label, modifier = Modifier.weight(1f))
+            // Titre sur une ligne : avec une grande police, il se termine par « … » au lieu d'être coupé en deux.
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineSmall,
+                color = colors.label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
             if (actionLabel != null && onAction != null) {
+                Spacer(Modifier.width(12.dp))
                 Text(
                     actionLabel,
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.accent,
+                    maxLines = 1,
                     modifier = Modifier.clickable(onClick = onAction),
                 )
             }

@@ -83,7 +83,7 @@
     <string name="config_default_title">Configuration</string>
     <string name="config_install">Installer</string>
     <string name="config_again">Réinstaller</string>
-    <string name="config_how">Comment l\'importer ?</string>
+    <string name="config_how">Aide</string>
     <string name="config_requires_app">Installez d\'abord %1$s pour pouvoir importer cette configuration.</string>
     <string name="config_guide_title">Importer la configuration</string>
     <string name="config_saved_downloads">Le fichier « %1$s » a été enregistré dans le dossier Téléchargements.</string>
