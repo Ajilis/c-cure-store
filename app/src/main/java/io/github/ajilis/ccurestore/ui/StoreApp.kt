@@ -81,6 +81,8 @@ fun StoreApp(viewModel: StoreViewModel) {
             openUrl = { url -> runCatching { uriHandler.openUri(url) } },
             installConfig = viewModel::installConfig,
             showConfigGuide = viewModel::showConfigGuide,
+            applyWallpaper = viewModel::applyWallpaper,
+            saveWallpaper = viewModel::saveWallpaper,
         )
     }
 

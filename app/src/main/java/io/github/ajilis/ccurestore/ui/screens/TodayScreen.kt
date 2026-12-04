@@ -86,6 +86,9 @@ fun TodayScreen(
                     }
                 }
             }
+            items(state.catalog?.wallpapers.orEmpty(), key = { "wallpaper-" + it.id }) { wallpaper ->
+                WallpaperCard(wallpaper, state.wallpaperTasks[wallpaper.id], actions)
+            }
             items(featured, key = { it.app.id }) { item -> FeaturedCard(item, actions) }
             item(key = "end") { Spacer(Modifier.height(8.dp)) }
         }

@@ -98,4 +98,21 @@
     <string name="config_download_failed">Couldn\'t download the configuration for %1$s.</string>
     <string name="config_integrity_failed">The configuration file doesn\'t match the catalog: saving cancelled.</string>
     <string name="config_save_failed">Couldn\'t save the configuration file.</string>
+    <!-- Catalog wallpapers -->
+    <string name="wallpaper_eyebrow">Wallpaper</string>
+    <string name="wallpaper_preview">Preview of the %1$s wallpaper</string>
+    <string name="wallpaper_apply">Apply</string>
+    <string name="wallpaper_save">Save</string>
+    <string name="wallpaper_apply_title">Apply the wallpaper</string>
+    <string name="wallpaper_target_both">Home and lock screens</string>
+    <string name="wallpaper_target_home">Home screen</string>
+    <string name="wallpaper_target_lock">Lock screen</string>
+    <string name="wallpaper_cancel">Cancel</string>
+    <string name="wallpaper_applied">Wallpaper applied</string>
+    <string name="wallpaper_saved">Wallpaper saved to Photos (C-Cure folder)</string>
+    <string name="wallpaper_download_failed">Couldn\'t download the wallpaper.</string>
+    <string name="wallpaper_integrity_failed">The image doesn\'t match the catalog: cancelled.</string>
+    <string name="wallpaper_not_allowed">This phone doesn\'t allow changing the wallpaper.</string>
+    <string name="wallpaper_failed">Couldn\'t apply the wallpaper.</string>
+    <string name="wallpaper_save_failed">Couldn\'t save the image.</string>
 </resources>

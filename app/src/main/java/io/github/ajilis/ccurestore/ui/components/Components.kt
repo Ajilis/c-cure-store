@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import io.github.ajilis.ccurestore.R
 import io.github.ajilis.ccurestore.data.AppStatus
+import io.github.ajilis.ccurestore.data.CatalogWallpaper
+import io.github.ajilis.ccurestore.install.WallpaperTarget
 import io.github.ajilis.ccurestore.ui.AppItem
 import io.github.ajilis.ccurestore.ui.Task
 import io.github.ajilis.ccurestore.ui.theme.Store
@@ -66,6 +68,8 @@ class AppActions(
     val openUrl: (String) -> Unit,
     val installConfig: (AppItem) -> Unit = {},
     val showConfigGuide: (String) -> Unit = {},
+    val applyWallpaper: (CatalogWallpaper, WallpaperTarget) -> Unit = { _, _ -> },
+    val saveWallpaper: (CatalogWallpaper) -> Unit = {},
 )
 
 enum class StoreTab(@StringRes val label: Int, @DrawableRes val icon: Int) {

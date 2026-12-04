@@ -13,6 +13,23 @@ data class Catalog(
     val name: String = "",
     val generatedAt: String? = null,
     val apps: List<CatalogApp> = emptyList(),
+    val wallpapers: List<CatalogWallpaper> = emptyList(),
+)
+
+/** Fond d'écran proposé par le catalogue (onglet Aujourd'hui). Chemins relatifs à l'adresse du catalogue. */
+@Serializable
+data class CatalogWallpaper(
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    val path: String,
+    val fileName: String,
+    val size: Long = 0,
+    val sha256: String = "",
+    val width: Int = 0,
+    val height: Int = 0,
+    /** Aperçu léger (JPEG de 540 px de large). */
+    val preview: String? = null,
 )
 
 @Serializable

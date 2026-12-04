@@ -45,6 +45,22 @@ class CatalogParsingTest {
         assertNull(config.title)
     }
 
+    @Test
+    fun parsesWallpapers() {
+        val json = """{"formatVersion":1,"apps":[],"wallpapers":[{"id":"c-cure-systems","title":"C-Cure Systems",
+            "description":null,"path":"wallpapers/c-cure-systems.jpg","fileName":"c-cure-systems.jpg","size":2400000,
+            "sha256":"ab","width":1440,"height":3200,"preview":"wallpapers/c-cure-systems.preview.jpg","addedAt":"2026-12-04"}]}"""
+        val wallpaper = CatalogRepository.decode(json).wallpapers.single()
+        assertEquals("C-Cure Systems", wallpaper.title)
+        assertEquals(1440 to 3200, wallpaper.width to wallpaper.height)
+        assertEquals("wallpapers/c-cure-systems.preview.jpg", wallpaper.preview)
+    }
+
+    @Test
+    fun catalogWithoutWallpapersStillParses() {
+        assertEquals(emptyList<Any>(), CatalogRepository.decode("""{"formatVersion":1,"apps":[]}""").wallpapers)
+    }
+
     @Test(expected = UnsupportedCatalogException::class)
     fun rejectsNewerFormat() {
         CatalogRepository.decode("""{"formatVersion":2,"apps":[]}""")

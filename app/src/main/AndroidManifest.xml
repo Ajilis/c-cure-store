@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Appliquer les fonds d'écran du catalogue (permission normale, accordée à l'installation). -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Installer des APK (l'utilisateur doit autoriser le store une première fois). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Ouvrir la boîte de dialogue système de désinstallation. -->

@@ -94,4 +94,21 @@
     <string name="config_download_failed">Impossible de télécharger la configuration de %1$s.</string>
     <string name="config_integrity_failed">Le fichier de configuration ne correspond pas à celui du catalogue : enregistrement annulé.</string>
     <string name="config_save_failed">Impossible d\'enregistrer le fichier de configuration.</string>
+    <!-- Fonds d'écran du catalogue -->
+    <string name="wallpaper_eyebrow">Fond d\'écran</string>
+    <string name="wallpaper_preview">Aperçu du fond d\'écran %1$s</string>
+    <string name="wallpaper_apply">Appliquer</string>
+    <string name="wallpaper_save">Enregistrer</string>
+    <string name="wallpaper_apply_title">Appliquer le fond d\'écran</string>
+    <string name="wallpaper_target_both">Écran d\'accueil et de verrouillage</string>
+    <string name="wallpaper_target_home">Écran d\'accueil</string>
+    <string name="wallpaper_target_lock">Écran de verrouillage</string>
+    <string name="wallpaper_cancel">Annuler</string>
+    <string name="wallpaper_applied">Fond d\'écran appliqué</string>
+    <string name="wallpaper_saved">Fond d\'écran enregistré dans Photos (dossier C-Cure)</string>
+    <string name="wallpaper_download_failed">Impossible de télécharger le fond d\'écran.</string>
+    <string name="wallpaper_integrity_failed">L\'image ne correspond pas à celle du catalogue : opération annulée.</string>
+    <string name="wallpaper_not_allowed">Ce téléphone n\'autorise pas le changement de fond d\'écran.</string>
+    <string name="wallpaper_failed">Impossible d\'appliquer le fond d\'écran.</string>
+    <string name="wallpaper_save_failed">Impossible d\'enregistrer l\'image.</string>
 </resources>

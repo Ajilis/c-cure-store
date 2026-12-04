@@ -13,13 +13,19 @@ import io.github.ajilis.ccurestore.data.AssetSelector
 import io.github.ajilis.ccurestore.data.Catalog
 import io.github.ajilis.ccurestore.data.CatalogApp
 import io.github.ajilis.ccurestore.data.CatalogAsset
+import io.github.ajilis.ccurestore.data.CatalogWallpaper
 import io.github.ajilis.ccurestore.data.InstalledApp
 import io.github.ajilis.ccurestore.data.UnsupportedCatalogException
 import io.github.ajilis.ccurestore.data.statusOf
 import io.github.ajilis.ccurestore.install.ApkVerificationException
-import io.github.ajilis.ccurestore.install.ConfigIntegrityException
+import io.github.ajilis.ccurestore.install.CatalogFiles
+import io.github.ajilis.ccurestore.install.FileIntegrityException
 import io.github.ajilis.ccurestore.install.InstallEvent
 import io.github.ajilis.ccurestore.install.InstallEvents
+import io.github.ajilis.ccurestore.install.WallpaperNotAllowedException
+import io.github.ajilis.ccurestore.install.WallpaperTarget
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,8 +35,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.IOException
 
 /** Tâche en cours sur une application. */
 sealed interface Task {
@@ -46,6 +50,9 @@ sealed interface ConfigTask {
     /** inDownloads : enregistré dans Téléchargements (Android 10+) ou à l'emplacement choisi. */
     data class Saved(val fileName: String, val inDownloads: Boolean) : ConfigTask
 }
+
+/** Fond d'écran en cours de téléchargement pour être appliqué ou enregistré. */
+enum class WallpaperTask { APPLYING, SAVING }
 
 enum class AppFilter { ALL, INSTALLED, UPDATES }
 
@@ -77,6 +84,7 @@ data class StoreUiState(
     val configGuide: String? = null,
     /** Android 8–9 : nom de fichier à proposer dans le sélecteur « Enregistrer sous ». */
     val configSaveRequest: String? = null,
+    val wallpaperTasks: Map<String, WallpaperTask> = emptyMap(),
 ) {
     val categories: List<String>
         get() = catalog?.apps.orEmpty().flatMap { it.categories }.distinct().sorted()
@@ -99,6 +107,9 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingConfig: PendingConfig? = null
 
     private class PendingConfig(val appId: String, val fileName: String, val bytes: ByteArray)
+
+    /** Dernière image téléchargée : « Enregistrer » après « Appliquer » ne la retélécharge pas. */
+    private var lastWallpaper: Pair<String, ByteArray>? = null
     private val downloadedFiles = mutableMapOf<String, File>()
 
     init {
@@ -210,11 +221,11 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             setConfigTask(app.id, ConfigTask.Downloading)
             val bytes = try {
-                container.configFiles.download(config)
+                container.catalogFiles.download(config)
             } catch (e: CancellationException) {
                 clearConfigTask(app.id)
                 throw e
-            } catch (e: ConfigIntegrityException) {
+            } catch (e: FileIntegrityException) {
                 clearConfigTask(app.id)
                 showMessage(text(R.string.config_integrity_failed))
                 return@launch
@@ -225,7 +236,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 try {
-                    container.configFiles.saveToDownloads(config.fileName, bytes)
+                    container.catalogFiles.saveToDownloads(config.fileName, bytes)
                     configSaved(app.id, ConfigTask.Saved(config.fileName, inDownloads = true))
                 } catch (e: CancellationException) {
                     clearConfigTask(app.id)
@@ -256,7 +267,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             try {
-                container.configFiles.saveTo(uri, pending.bytes)
+                container.catalogFiles.saveTo(uri, pending.bytes)
                 configSaved(pending.appId, ConfigTask.Saved(pending.fileName, inDownloads = false))
             } catch (e: CancellationException) {
                 clearConfigTask(pending.appId)
@@ -264,6 +275,49 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 clearConfigTask(pending.appId)
                 showMessage(text(R.string.config_save_failed))
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ fonds d'écran
+
+    fun applyWallpaper(wallpaper: CatalogWallpaper, target: WallpaperTarget) =
+        wallpaperJob(wallpaper, WallpaperTask.APPLYING) { bytes ->
+            try {
+                container.wallpapers.apply(bytes, target)
+                showMessage(text(R.string.wallpaper_applied))
+            } catch (e: WallpaperNotAllowedException) {
+                showMessage(text(R.string.wallpaper_not_allowed))
+            }
+        }
+
+    fun saveWallpaper(wallpaper: CatalogWallpaper) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        wallpaperJob(wallpaper, WallpaperTask.SAVING) { bytes ->
+            container.catalogFiles.saveToPictures(wallpaper.fileName, bytes)
+            showMessage(text(R.string.wallpaper_saved))
+        }
+    }
+
+    private fun wallpaperJob(wallpaper: CatalogWallpaper, task: WallpaperTask, action: suspend (ByteArray) -> Unit) {
+        if (_state.value.wallpaperTasks.containsKey(wallpaper.id)) return
+        viewModelScope.launch {
+            _state.update { it.copy(wallpaperTasks = it.wallpaperTasks + (wallpaper.id to task)) }
+            try {
+                val bytes = lastWallpaper?.takeIf { it.first == wallpaper.sha256 }?.second
+                    ?: container.catalogFiles.download(wallpaper.path, wallpaper.sha256, CatalogFiles.MAX_WALLPAPER_BYTES)
+                        .also { lastWallpaper = wallpaper.sha256 to it }
+                action(bytes)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: FileIntegrityException) {
+                showMessage(text(R.string.wallpaper_integrity_failed))
+            } catch (e: IOException) {
+                showMessage(text(R.string.wallpaper_download_failed))
+            } catch (e: Exception) {
+                showMessage(text(if (task == WallpaperTask.APPLYING) R.string.wallpaper_failed else R.string.wallpaper_save_failed))
+            } finally {
+                _state.update { it.copy(wallpaperTasks = it.wallpaperTasks - wallpaper.id) }
             }
         }
     }
