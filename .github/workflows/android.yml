@@ -4,7 +4,8 @@ on:
   push:
     # Les branches maj/* sont testées sans Pull Request (mises à jour préparées hors de GitHub).
     branches: [main, "maj/**"]
-    tags: ["v*"]
+    # Versions : v1.6 ou 1.6 (une release créée sur GitHub avec un nouveau tag déclenche aussi la compilation)
+    tags: ["v*", "[0-9]*"]
   pull_request:
   workflow_dispatch:
 
@@ -73,7 +74,7 @@ jobs:
   # Pousser un tag vX.Y.Z publie un APK signé dans les releases de ce dépôt.
   # Le store peut alors se lister lui-même dans le catalogue et se mettre à jour.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref_type == 'tag' && github.ref_name != 'test'
     needs: build
     runs-on: ubuntu-latest
     permissions:
