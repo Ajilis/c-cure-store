@@ -1,0 +1,49 @@
+15:05:44 attente de la stabilisation de l'émulateur
+-rw-r--r-- 1 runner runner 1782777 Dec  4 15:06 /tmp/store-officiel.apk
+Success
+    versionCode=48 minSdk=26 targetSdk=36
+    versionName=1.6
+15:06:20 capture 70-demarrage
+15:06:23 visible : « ^C-Cure Systems$ »
+15:06:28 capture 71-aujourdhui
+15:06:32 visible : « ^C-Cure Systems$ »
+15:06:39 clic « ^Recherche$ » (945 2298)
+15:06:44 clic « Applications, développeurs » (431 345)
+15:06:54 capture 73-recherche-aegis
+15:06:56 clic « ^Aegis » (534 345)
+15:07:01 capture 74-fiche-aegis
+15:07:03 clic « ^Obtenir$ » (920 510)
+15:07:09 clic « Ouvrir les réglages » (700 1428)
+15:07:13 visible : « Allow from this source|Autoriser cette source »
+15:07:16 clic « Allow from this source|Autoriser cette source » (336 1046)
+15:07:21 clic « ^Obtenir$ » (920 510)
+15:07:28 visible : « ^(Install|Installer|INSTALL|INSTALLER)$ »
+15:07:31 clic « ^(Install|Installer|INSTALL|INSTALLER)$ » (894 1368)
+15:07:33 visible : « ^Ouvrir$ »
+15:07:35 capture 75-aegis-installe
+15:07:35 RÉSULTAT : Aegis installé
+15:07:37 clic « ^Mises à jour$ » (675 2298)
+15:07:41 capture 76-mises-a-jour
+15:07:41 --- plantages (logcat crash) :
+15:07:41 --- erreurs de l'application :
+12-04 15:06:18.382  1099  3181 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-04 15:06:18.382  1099  3181 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-04 15:06:18.804  1099  3181 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-04 15:06:18.804  1099  3181 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-04 15:06:18.818  1099  3181 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class java.lang.String]
+12-04 15:06:20.928  3697  3697 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 15:06:20.941  3697  3697 I AndroidRuntime: Using default boot image
+12-04 15:06:20.941  3697  3697 I AndroidRuntime: Leaving lock profiling enabled
+12-04 15:06:21.181  3697  3697 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-04 15:06:22.501  3697  3697 D AndroidRuntime: Shutting down VM
+12-04 15:06:26.478  3832  3832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 15:06:26.481  3832  3832 I AndroidRuntime: Using default boot image
+12-04 15:06:26.482  3832  3832 I AndroidRuntime: Leaving lock profiling enabled
+12-04 15:06:26.607  3832  3832 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-04 15:06:27.667  3832  3832 D AndroidRuntime: Shutting down VM
+12-04 15:06:27.880  1398  1398 E VS.BluetoothShim: java.lang.NoSuchMethodException: android.bluetooth.BluetoothHeadset.startScoUsingVirtualVoiceCall [class android.bluetooth.BluetoothDevice]
+12-04 15:06:28.368  1396  2089 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda4.apply(R8$$SyntheticClass:0)
+12-04 15:06:28.368  1396  2089 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda46.apply(R8$$SyntheticClass:0)
+12-04 15:06:29.819  3922  3922 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-04 15:06:29.828  3922  3922 I AndroidRuntime: Using default boot image
+15:07:41 fin
