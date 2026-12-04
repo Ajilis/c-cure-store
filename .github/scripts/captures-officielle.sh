@@ -25,25 +25,12 @@ adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
 sleep 2; shot 70-demarrage
 wait_for "^C-Cure Systems$" 60; sleep 3; dismiss_dialogs; shot 71-aujourdhui
 
-# Fond d'écran (téléchargement vérifié + WallpaperManager)
-for attempt in 1 2 3; do
-  dismiss_dialogs
-  [ -z "$(find_xy "^Écran d'accueil et de verrouillage$")" ] && click "^Appliquer$" && sleep 1
-  dismiss_dialogs
-  click "^Écran d'accueil et de verrouillage$" && break
-  sleep 3
-done
-wait_for "Fond d'écran appliqué" 60 && log "RÉSULTAT : fond d'écran appliqué"
-
-# C-Cure Store dans son propre catalogue : doit être « Ouvrir » (même version)
-sleep 3; dismiss_dialogs
-search "C-Cure"; shot 72-recherche-store
-click "^C-Cure Store$" && sleep 4 && shot 73-fiche-store
-[ -n "$(find_xy '^Ouvrir$')" ] && log "RÉSULTAT : C-Cure Store reconnu comme installé et à jour" || log "RÉSULTAT : bouton Ouvrir absent sur la fiche C-Cure Store"
-adb shell input keyevent KEYCODE_BACK; sleep 2
-
 # Installation d'une application depuis la version optimisée (Aegis)
-search "Aegis"; click "^Aegis" && sleep 4 && shot 74-fiche-aegis
+# Relance : champ de recherche vide
+adb shell am force-stop "$PKG"; adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
+wait_for "^C-Cure Systems$" 60; sleep 2; dismiss_dialogs
+search "Aegis"; shot 73-recherche-aegis
+click "^Aegis" && sleep 4 && shot 74-fiche-aegis
 if click "^Obtenir$"; then
   sleep 2
   if [ -n "$(find_xy 'Ouvrir les réglages')" ]; then
