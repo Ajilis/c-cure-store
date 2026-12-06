@@ -6,6 +6,8 @@ PKG=io.github.ajilis.ccurestore
 
 log "attente de la stabilisation de l'émulateur"
 sleep 25
+# Le lanceur de l'émulateur se fige parfois : on masque les fenêtres « ne répond pas » des applis en arrière-plan.
+adb shell settings put secure anr_show_background 0
 dismiss_dialogs
 curl -sfL -o /tmp/store-1.6.apk https://github.com/Ajilis/c-cure-store/releases/download/1.6/CCureStore-1.6.apk
 adb install -r /tmp/store-1.6.apk 2>&1 | tail -1 | tee -a "$OUT/journal.txt"
@@ -13,9 +15,10 @@ log "AVANT : $(adb shell dumpsys package $PKG | grep -m1 versionName | tr -d ' '
 adb shell cmd locale set-app-locales "$PKG" --locales fr-FR || log "langue : échec"
 adb shell cmd uimode night no
 adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
-wait_for "^C-Cure Systems$" 60; sleep 3; dismiss_dialogs
+for _ in 1 2 3 4; do dismiss_dialogs; wait_for "^C-Cure Systems$" 20 && break; done; sleep 2; dismiss_dialogs
 click "^Mises à jour$" && sleep 3 && shot 90-mises-a-jour-1.6
 
+dismiss_dialogs
 if click "^Mettre à jour$"; then
   sleep 2
   if [ -n "$(find_xy 'Ouvrir les réglages')" ]; then
@@ -38,7 +41,7 @@ shot 92-apres-mise-a-jour
 
 # Relance de la nouvelle version
 adb shell am start -n "$PKG/$ACTIVITY" >/dev/null
-wait_for "^C-Cure Systems$" 60; sleep 3; dismiss_dialogs; shot 93-aujourdhui-1.7
+for _ in 1 2 3 4; do dismiss_dialogs; wait_for "^C-Cure Systems$" 20 && break; done; sleep 2; dismiss_dialogs; shot 93-aujourdhui-1.7
 for _ in 1 2 3; do [ -n "$(find_xy '^Icônes à thème$')" ] && break; swipe_up; done
 [ -n "$(find_xy '^Icônes à thème$')" ] && log "RÉSULTAT : carte Icônes à thème présente (nouveauté 1.7)"
 shot 94-carte-1.7
