@@ -36,6 +36,7 @@ import io.github.ajilis.ccurestore.R
 import io.github.ajilis.ccurestore.data.displayVersion
 import io.github.ajilis.ccurestore.ui.AppItem
 import io.github.ajilis.ccurestore.ui.StoreUiState
+import io.github.ajilis.ccurestore.ui.StyleSettings
 import io.github.ajilis.ccurestore.ui.components.AppActions
 import io.github.ajilis.ccurestore.ui.components.AppIcon
 import io.github.ajilis.ccurestore.ui.components.GetButton
@@ -88,6 +89,9 @@ fun TodayScreen(
             }
             items(state.catalog?.wallpapers.orEmpty(), key = { "wallpaper-" + it.id }) { wallpaper ->
                 WallpaperCard(wallpaper, state.wallpaperTasks[wallpaper.id], actions)
+            }
+            if (StyleSettings.supported) {
+                item(key = "themed-icons") { ThemedIconsCard() }
             }
             items(featured, key = { it.app.id }) { item -> FeaturedCard(item, actions) }
             item(key = "end") { Spacer(Modifier.height(8.dp)) }

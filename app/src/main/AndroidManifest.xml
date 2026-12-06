@@ -17,6 +17,13 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <!-- Trouver l'application système « Fond d'écran et style » (icônes à thème). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SET_WALLPAPER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".StoreApplication"
         android:allowBackup="true"

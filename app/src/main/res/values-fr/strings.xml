@@ -111,4 +111,9 @@
     <string name="wallpaper_not_allowed">Ce téléphone n\'autorise pas le changement de fond d\'écran.</string>
     <string name="wallpaper_failed">Impossible d\'appliquer le fond d\'écran.</string>
     <string name="wallpaper_save_failed">Impossible d\'enregistrer l\'image.</string>
+    <!-- Icônes à thème -->
+    <string name="themed_icons_title">Icônes à thème</string>
+    <string name="themed_icons_text">Des icônes d\'une seule couleur, assorties au fond d\'écran. Dans « Fond d\'écran et style », activez l\'option Icônes à thème.</string>
+    <string name="themed_icons_action">Activer</string>
+    <string name="themed_icons_unavailable">Ouvrez Paramètres, puis Fond d\'écran et style, pour activer les icônes à thème.</string>
 </resources>

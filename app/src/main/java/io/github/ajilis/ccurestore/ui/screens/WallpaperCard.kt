@@ -2,6 +2,7 @@ package io.github.ajilis.ccurestore.ui.screens
 
 import android.os.Build
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,9 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +36,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,6 +48,7 @@ import io.github.ajilis.ccurestore.R
 import io.github.ajilis.ccurestore.data.CatalogWallpaper
 import io.github.ajilis.ccurestore.install.CatalogFiles
 import io.github.ajilis.ccurestore.install.WallpaperTarget
+import io.github.ajilis.ccurestore.ui.StyleSettings
 import io.github.ajilis.ccurestore.ui.WallpaperTask
 import io.github.ajilis.ccurestore.ui.components.AppActions
 import io.github.ajilis.ccurestore.ui.components.Pill
@@ -163,5 +168,45 @@ private fun WallpaperPreview(previewUrl: String, fullUrl: String, title: String,
             AsyncImage(model = previewUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             AsyncImage(model = fullUrl, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
+    }
+}
+
+/** Carte « Icônes à thème » : ouvre « Fond d'écran et style », où l'utilisateur active l'option. */
+@Composable
+internal fun ThemedIconsCard() {
+    val colors = Store.colors
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(horizontal = 20.dp)
+            .fillMaxWidth()
+            .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.16f))
+            .clip(shape)
+            .background(colors.card)
+            .padding(16.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(colors.fill),
+        ) {
+            Icon(painterResource(R.drawable.ic_themed_icons), contentDescription = null, tint = colors.accent, modifier = Modifier.size(28.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.themed_icons_title), style = MaterialTheme.typography.titleMedium, color = colors.label)
+            Text(stringResource(R.string.themed_icons_text), style = MaterialTheme.typography.bodySmall, color = colors.secondaryLabel)
+        }
+        Spacer(Modifier.width(12.dp))
+        Pill(
+            stringResource(R.string.themed_icons_action),
+            onClick = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !StyleSettings.open(context)) {
+                    Toast.makeText(context, R.string.themed_icons_unavailable, Toast.LENGTH_LONG).show()
+                }
+            },
+            filled = true,
+        )
     }
 }
