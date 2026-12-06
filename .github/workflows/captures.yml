@@ -5,7 +5,7 @@ name: Captures d'écran
 on:
   workflow_dispatch:
   push:
-    branches: ["maj/captures", "maj/interface-ios"]
+    branches: ["maj/captures", "maj/interface-ios", "maj/captures-config"]
 
 permissions:
   contents: write
@@ -42,7 +42,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/scripts/captures.sh
+          script: bash .github/scripts/captures-autoupdate.sh
 
       - uses: actions/upload-artifact@v7
         if: always()
