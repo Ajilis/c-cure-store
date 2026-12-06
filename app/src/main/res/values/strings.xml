@@ -117,7 +117,7 @@
     <string name="wallpaper_save_failed">Couldn\'t save the image.</string>
     <!-- Themed icons -->
     <string name="themed_icons_title">Themed icons</string>
-    <string name="themed_icons_text">Single-colour icons that match the wallpaper. In “Wallpaper &amp; style”, turn on Themed icons.</string>
+    <string name="themed_icons_text">Single-colour icons that match the wallpaper. In “Wallpaper &amp; style”, Home screen tab, turn on Themed icons.</string>
     <string name="themed_icons_action">Turn on</string>
     <string name="themed_icons_unavailable">Open Settings, then Wallpaper &amp; style, to turn on themed icons.</string>
 </resources>
