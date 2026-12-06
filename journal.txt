@@ -1,0 +1,24 @@
+11:54:16 attente de la stabilisation de l'émulateur
+Success
+11:54:51 AVANT : versionName=1.6
+11:55:00 visible : « ^C-Cure Systems$ »
+11:55:07 clic « ^Mises à jour$ » (675 2298)
+11:55:11 capture 90-mises-a-jour-1.6
+11:55:17 clic « ^Mettre à jour$ » (872 505)
+11:55:24 clic « Ouvrir les réglages » (700 1428)
+11:55:28 visible : « Allow from this source|Autoriser cette source »
+11:55:31 clic « Allow from this source|Autoriser cette source » (336 1046)
+11:55:37 clic « ^Mettre à jour$ » (872 505)
+12:01:46 délai dépassé : « ^(Update|UPDATE|Mettre à jour|METTRE À JOUR|Install|Installer)$ »
+12:01:47 capture 91-etat
+12:02:02 APRÈS : versionName=1.7
+12:02:02 RÉSULTAT : mise à jour en 1.7 réussie
+12:02:03 capture 92-apres-mise-a-jour
+12:02:08 visible : « ^C-Cure Systems$ »
+12:02:13 capture 93-aujourdhui-1.7
+12:02:17 RÉSULTAT : carte Icônes à thème présente (nouveauté 1.7)
+12:02:17 capture 94-carte-1.7
+12:02:19 clic « ^Mises à jour$ » (675 2298)
+12:02:22 capture 95-mises-a-jour-1.7
+12:02:22 --- plantages :
+12:02:22 fin
