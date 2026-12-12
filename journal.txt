@@ -1,0 +1,15 @@
+18:19:41 attente de la stabilisation de l'émulateur
+Success
+18:20:25 visible : « ^C-Cure Systems$ »
+18:20:32 capture 60-aujourdhui
+18:20:39 clic « ^Appliquer$ » (847 1567)
+18:20:46 clic « ^Écran d'accueil et de verrouillage$ » (540 1075)
+18:20:49 visible : « Fond d'écran appliqué »
+18:20:49 RÉSULTAT : fond d'écran appliqué
+18:20:58 clic « ^Enregistrer$ » (561 1567)
+18:21:01 visible : « enregistré dans Photos »
+18:21:01 RÉSULTAT : enregistré dans Photos
+0e33baaa9c69e2bec701a079d184a726ae6a7b4a8aca6193fc236afc639e7771  /sdcard/Pictures/C-Cure/c-cure-bouclier.png
+18:21:13 capture 66-ecran-accueil
+18:21:21 capture 67-ecran-verrouillage
+18:21:21 fin
